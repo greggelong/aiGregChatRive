@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GREG_BOT // RiveScript Terminal</title>
+    <style>
+        :root {
+            --bg: #0c0e0c;
+            --panel: #111511;
+            --fg: #d6e4d6;
+            --muted: #6f856f;
+            --accent: #7bf08d;
+            --border: #2c3a2c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: var(--bg);
+            color: var(--fg);
+            font-family: "Courier New", Courier, monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .shell {
+            max-width: 780px;
+            height: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        header {
+            border: 1px solid var(--border);
+            background: var(--panel);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .title {
+            font-weight: bold;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 12px;
+            color: var(--fg);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        button.active {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+            font-weight: bold;
+        }
+
+        .hints {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .hints button {
+            font-size: 11px;
+            padding: 3px 8px;
+            color: var(--muted);
+        }
+
+        #log {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .msg.user {
+            color: var(--accent);
+        }
+
+        .msg.bot {
+            color: var(--fg);
+        }
+
+        .msg.sys {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .prefix {
+            color: var(--muted);
+            user-select: none;
+        }
+
+        form {
+            display: flex;
+            gap: 8px;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            padding: 8px;
+        }
+
+        .prompt {
+            color: var(--accent);
+            align-self: center;
+            padding-left: 4px;
+            user-select: none;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--fg);
+            font-family: inherit;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell">
+        <header>
+            <div>
+                <div class="title">GREG_BOT // STUDIO TERMINAL</div>
+                <div class="subtitle">Rule-based RiveScript archive about Greg Kreisman (哥龙)</div>
+            </div>
+            <div class="controls">
+                <button id="mic-btn" type="button">MIC: OFF</button>
+                <button id="tts-toggle" type="button">TTS: OFF</button>
+                <button id="clear-btn" type="button">CLEAR</button>
+            </div>
+        </header>
+
+        <div class="hints" aria-label="Quick prompts">
+            <button type="button" data-q="who is greg">who is greg</button>
+            <button type="button" data-q="what is his philosophy">philosophy</button>
+            <button type="button" data-q="projects">projects</button>
+            <button type="button" data-q="ai boss">ai boss</button>
+            <button type="button" data-q="art workers">art workers</button>
+            <button type="button" data-q="what tech does he use">tech</button>
+            <button type="button" data-q="help">help</button>
+        </div>
+
+        <main id="log" aria-live="polite"></main>
+
+        <form id="chat-form" autocomplete="off">
+            <span class="prompt">&gt;</span>
+            <input id="chat-input" type="text" placeholder="Ask about Greg's work, ideas, or projects..." autofocus />
+            <button type="submit">SEND</button>
+        </form>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/rivescript/2.2.1/rivescript.min.js"></script>
+    <script>
+        const logEl = document.getElementById("log");
+        const formEl = document.getElementById("chat-form");
+        const inputEl = document.getElementById("chat-input");
+        const micBtn = document.getElementById("mic-btn");
+        const ttsBtn = document.getElementById("tts-toggle");
+        const clearBtn = document.getElementById("clear-btn");
+
+        let ttsEnabled = false;
+        const bot = new RiveScript({ utf8: true });
+
+        const BRAIN_FILES = [
+            "brain/personality.rive",
+            "brain/about.rive",
+            "brain/art.rive",
+            "brain/projects.rive",
+            "brain/technology.rive"
+        ];
+
+        function appendMessage(role, text) {
+            const div = document.createElement("div");
+            div.className = `msg ${role}`;
+            const prefix = document.createElement("span");
+            prefix.className = "prefix";
+            if (role === "user") prefix.textContent = "YOU> ";
+            else if (role === "bot") prefix.textContent = "BOT> ";
+            else prefix.textContent = "SYS> ";
+            div.appendChild(prefix);
+            div.appendChild(document.createTextNode(text));
+            logEl.appendChild(div);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        function speak(text) {
+            if (!ttsEnabled || !("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.98;
+            utterance.pitch = 0.95;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function handleQuery(raw) {
+            const text = raw.trim();
+            if (!text) return;
+            appendMessage("user", text);
+            inputEl.value = "";
+            bot.reply("local-user", text).then((reply) => {
+                appendMessage("bot", reply);
+                speak(reply);
+            });
+        }
+
+        ttsBtn.addEventListener("click", () => {
+            ttsEnabled = !ttsEnabled;
+            ttsBtn.textContent = ttsEnabled ? "TTS: ON" : "TTS: OFF";
+            ttsBtn.classList.toggle("active", ttsEnabled);
+            if (!ttsEnabled && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+        });
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            micBtn.disabled = true;
+            micBtn.textContent = "MIC: N/A";
+            micBtn.title = "Speech recognition is not supported in this browser.";
+        } else {
+            const recognition = new SpeechRecognition();
+            recognition.lang = "en-US";
+            recognition.interimResults = false;
+            recognition.continuous = false;
+
+            let listening = false;
+
+            recognition.addEventListener("start", () => {
+                listening = true;
+                micBtn.textContent = "MIC: ON";
+                micBtn.classList.add("active");
+            });
+
+            recognition.addEventListener("end", () => {
+                listening = false;
+                micBtn.textContent = "MIC: OFF";
+                micBtn.classList.remove("active");
+            });
+
+            recognition.addEventListener("result", (event) => {
+                const transcript = event.results[0][0].transcript;
+                handleQuery(transcript);
+            });
+
+            recognition.addEventListener("error", (event) => {
+                appendMessage("sys", "Mic error: " + event.error);
+            });
+
+            micBtn.addEventListener("click", () => {
+                if (listening) {
+                    recognition.stop();
+                } else {
+                    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+                    recognition.start();
+                }
+            });
+        }
+
+        clearBtn.addEventListener("click", () => {
+            logEl.innerHTML = "";
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            appendMessage("sys", "Buffer cleared. Ask a question or type 'help'.");
+        });
+
+        document.querySelectorAll(".hints button").forEach((btn) => {
+            btn.addEventListener("click", () => handleQuery(btn.dataset.q));
+        });
+
+        formEl.addEventListener("submit", (e) => {
+            e.preventDefault();
+            handleQuery(inputEl.value);
+        });
+
+        appendMessage("sys", "Loading RiveScript brain files...");
+        bot.loadFile(BRAIN_FILES)
+            .then(() => {
+                bot.sortReplies();
+                appendMessage("sys", "Ready. 5 modules loaded.");
+                appendMessage("bot", "I'm a studio assistant bot for Greg Kreisman (哥龙). Ask about his practice, philosophy, projects, or the systems he builds—or type 'help'.");
+            })
+            .catch((err) => {
+                appendMessage("sys", "Error loading .rive files. Run from a local HTTP server (not file://). " + err);
+            });
+    </script>
+</body>
+
+</html>

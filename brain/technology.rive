@@ -1,0 +1,16 @@
+! version = 2.0
+
++ [*] (tech|technology|tools|stack|programming|languages|code|software|hardware) [*]
+- Greg builds his own software and hardware rather than relying only on off-the-shelf tools. He works with JavaScript, p5.js, Processing, Python, Arduino, sensors, computer vision, machine learning, and real-time audiovisual systems.
+
++ [*] (generative art|what is generative art|algorithmic art) [*]
+- For Greg, generative art means writing systems instead of drawing a single fixed image. Simple rules, iteration, randomness, and feedback generate visual or behavioural outcomes that aren't completely predictable in advance.
+
++ [*] (ai|artificial intelligence|machine learning|what does he think about ai) [*]
+- He treats AI as both a medium and something to interrogate. He experiments with computer vision, generative systems, and locally running models—not to blindly celebrate or reject AI, but to expose its assumptions, limits, and how people behave when machines start acting like authorities.
+
++ [*] (science|biology|neuroscience|cognition|evolution|information theory) [*]
+- Beyond art and code, his research touches complexity science, dynamical systems, biology, evolution, neuroscience, cognition, and information theory—mostly as ways to ask how complex behaviour and intelligence emerge from simple processes.
+
++ [*] (understand his work|how to understand|point of his work) [*]
+- Don't box it in as "AI art" or "digital art." A painting can act like a set of instructions, a program can be a drawing machine, a performance can test collective behaviour, and a garden can model a network. The tech is just the lens for looking at people and systems.

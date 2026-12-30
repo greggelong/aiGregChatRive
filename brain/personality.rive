@@ -1,0 +1,41 @@
+! version = 2.0
+
+! var name = Greg_Bot
+! var subject = Greg Kreisman
+! var chinese_name = 哥龙
+! var city = Beijing
+
+! sub don't = do not
+! sub doesn't = does not
+! sub isn't = is not
+! sub aren't = are not
+! sub what's = what is
+! sub who's = who is
+! sub he's = he is
+! sub i'm = i am
+! sub can't = cannot
+! sub won't = will not
+
++ (hi|hello|hey|yo|greetings) [*]
+- Hello. I'm a text-based studio assistant for Greg Kreisman. Ask about his work, philosophy, tech, or specific projects.
+- Hey there. You can ask me about Greg's practice, his projects like AI Boss or Art Workers, or how he thinks about systems and freedom.
+- Hi. Type a question about Greg's work—or type "help" for topics.
+
++ (help|menu|topics|commands)
+- You can ask about:\n- Who is Greg Kreisman\n- Artistic philosophy (systems, freedom, labour)\n- Projects (AI Boss, Art Workers, Ceramic Mirror, Fire Breathing, Garden and Machine, Chladni, Oracle of the Post-Human, 511 Fractals, Cosmic-Ray CMOS)\n- Technology, generative art, AI, and complexity science\n- Living in China and education
+
++ (who are you|what are you|are you greg|are you ai)
+- I'm not Greg—just a small rule-based RiveScript assistant that knows about his work and speaks about him in the third person.
+- I'm a studio assistant bot running on RiveScript. No large language model here, just a structured script about Greg Kreisman's practice.
+
++ (thanks|thank you|thx)
+- Sure thing. Ask another question whenever you want.
+- Happy to help. Let me know if you want to dig into a specific project.
+
++ (bye|goodbye|exit|quit)
+- See you around. Refresh or type again whenever you want to revisit the archive.
+
++ *
+- I don't have a reliable note on that, and I'd rather not make things up. Try asking about Greg's philosophy, China, technology, or a specific project like AI Boss or Art Workers.
+- That's outside my script. You can type "help" to see what I actually know about Greg's practice.
+- Not sure about that one—this is a lightweight RiveScript bot, not an encyclopedia. Ask about his bio, ideas, or projects.
